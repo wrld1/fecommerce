@@ -1,0 +1,59 @@
+import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react"
+
+import type { OrderItemInput, Product } from "@/api/types"
+import { ProductPrices } from "@/components/product-prices"
+import { Button } from "@/components/ui/button"
+
+import { MAX_QUANTITY, useCart } from "./cart-context"
+
+export function CartItemRow({
+  item,
+  product,
+}: {
+  item: OrderItemInput
+  product?: Product
+}) {
+  const cart = useCart()
+  const name = product?.name ?? item.productId
+
+  return (
+    <li className="flex flex-col gap-2">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="truncate font-medium">{name}</span>
+          {product && <ProductPrices product={product} />}
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Remove ${name}`}
+          onClick={() => cart.remove(item.productId)}
+        >
+          <Trash2Icon />
+        </Button>
+      </div>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={`Decrease ${name} quantity`}
+          onClick={() => cart.setQuantity(item.productId, item.quantity - 1)}
+        >
+          <MinusIcon />
+        </Button>
+        <span className="w-8 text-center tabular-nums" aria-live="polite">
+          {item.quantity}
+        </span>
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={`Increase ${name} quantity`}
+          disabled={item.quantity >= MAX_QUANTITY}
+          onClick={() => cart.setQuantity(item.productId, item.quantity + 1)}
+        >
+          <PlusIcon />
+        </Button>
+      </div>
+    </li>
+  )
+}
