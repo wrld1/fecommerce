@@ -5,18 +5,40 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 
+import { getCustomers, updateCustomerSettings } from "./customers"
 import * as api from "./mock"
-import type { CreateOrderInput, Order } from "./types"
+import { getProducts } from "./products"
+import type { CreateOrderInput, Customer, CustomerSettings, Order } from "./types"
 
 export const queryKeys = {
   products: ["products"] as const,
+  customers: ["customers"] as const,
   quote: (input: CreateOrderInput) => ["quote", input] as const,
   orders: (email: string) => ["orders", email] as const,
   order: (id: string) => ["order", id] as const,
 }
 
 export function useProducts() {
-  return useQuery({ queryKey: queryKeys.products, queryFn: api.getProducts })
+  return useQuery({ queryKey: queryKeys.products, queryFn: getProducts })
+}
+
+export function useCustomers() {
+  return useQuery({ queryKey: queryKeys.customers, queryFn: getCustomers })
+}
+
+export function useUpdateCustomerSettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (vars: { id: string; settings: CustomerSettings }) =>
+      updateCustomerSettings(vars.id, vars.settings),
+    onSuccess: (updated) => {
+      queryClient.setQueryData<Customer[]>(queryKeys.customers, (list) =>
+        list?.map((c) => (c.id === updated.id ? updated : c))
+      )
+      // Currency and country drive pricing, so any open quote is stale.
+      queryClient.invalidateQueries({ queryKey: ["quote"] })
+    },
+  })
 }
 
 export function useQuote(input: CreateOrderInput | null) {

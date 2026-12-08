@@ -1,6 +1,7 @@
 import { NavLink } from "react-router"
 
 import { CartSheet } from "@/components/cart/cart-sheet"
+import { CustomerMenu } from "@/components/customer/customer-menu"
 import { Button } from "@/components/ui/button"
 
 const navItems = [
@@ -27,7 +28,8 @@ export function AppHeader() {
             </Button>
           ))}
         </nav>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <CustomerMenu />
           <CartSheet />
         </div>
       </div>

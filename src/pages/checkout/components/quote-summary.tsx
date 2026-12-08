@@ -11,7 +11,7 @@ export function QuoteSummary({ input }: { input: CreateOrderInput | null }) {
   if (!input) {
     return (
       <p className="text-sm text-muted-foreground">
-        Enter your email to see VAT and the total in your currency.
+        Loading your account…
       </p>
     )
   }

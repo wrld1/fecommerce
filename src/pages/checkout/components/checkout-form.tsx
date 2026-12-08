@@ -5,6 +5,7 @@ import { useNavigate } from "react-router"
 import { useCreateOrder } from "@/api/queries"
 import { ApiError } from "@/api/types"
 import { useCart } from "@/components/cart/cart-context"
+import { useCurrentCustomer } from "@/components/customer/customer-context"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -32,19 +33,24 @@ export function CheckoutForm() {
   const cart = useCart()
   const navigate = useNavigate()
   const createOrder = useCreateOrder()
+  const { customer } = useCurrentCustomer()
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { email: "", couponCode: "" },
+    defaultValues: { couponCode: "" },
   })
   const { errors } = form.formState
 
   const draft = checkoutSchema.safeParse(useWatch({ control: form.control }))
-  const quoteInput = draft.success ? { ...draft.data, items: cart.items } : null
+  const quoteInput =
+    draft.success && customer
+      ? { ...draft.data, email: customer.email, items: cart.items }
+      : null
 
   function onSubmit(values: CheckoutValues) {
+    if (!customer) return
     createOrder.mutate(
-      { ...values, items: cart.items },
+      { ...values, email: customer.email, items: cart.items },
       {
         onSuccess: (order) => {
           toast.add({
@@ -56,11 +62,8 @@ export function CheckoutForm() {
           cart.clear()
         },
         onError: (error) => {
-          if (
-            error instanceof ApiError &&
-            (error.field === "email" || error.field === "couponCode")
-          ) {
-            form.setError(error.field, { message: error.message })
+          if (error instanceof ApiError && error.field === "couponCode") {
+            form.setError("couponCode", { message: error.message })
           } else {
             toast.add({
               title: "Could not create order",
@@ -78,7 +81,9 @@ export function CheckoutForm() {
       <CardHeader>
         <CardTitle>Details</CardTitle>
         <CardDescription>
-          Your currency, delivery country and VAT come from your account.
+          {customer
+            ? `Ordering as ${customer.name} (${customer.email}). Change delivery country or currency from the account menu.`
+            : "Loading your account…"}
         </CardDescription>
       </CardHeader>
       <form
@@ -88,18 +93,6 @@ export function CheckoutForm() {
       >
         <CardContent className="flex flex-col gap-6">
           <FieldGroup>
-            <Field data-invalid={!!errors.email}>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="alice@example.com"
-                aria-invalid={!!errors.email}
-                {...form.register("email")}
-              />
-              <FieldError errors={[errors.email]} />
-            </Field>
             <Field data-invalid={!!errors.couponCode}>
               <FieldLabel htmlFor="couponCode">
                 Coupon code (optional)
@@ -121,7 +114,7 @@ export function CheckoutForm() {
           <Button
             type="submit"
             className="w-full"
-            disabled={createOrder.isPending}
+            disabled={!customer || createOrder.isPending}
           >
             {createOrder.isPending && <Spinner data-icon="inline-start" />}
             Place order

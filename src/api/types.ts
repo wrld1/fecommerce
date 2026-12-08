@@ -9,7 +9,7 @@ export interface Product {
   inStock: number
   allowSellingWhenOutOfStock: boolean
   category: Category
-  priceList: { gbpMinor?: number; eurMinor?: number }
+  priceList: { gbpMinor: number | null; eurMinor: number | null }
 }
 
 export interface DiscountCoupon {
@@ -29,6 +29,10 @@ export interface Customer {
   abandonedOrdersCount: number
   discountCoupons: DiscountCoupon[]
 }
+
+export type CustomerSettings = Partial<
+  Pick<Customer, "deliveryCountry" | "orderCurrency">
+>
 
 export interface OrderItemInput {
   productId: string

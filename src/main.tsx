@@ -7,6 +7,7 @@ import "./index.css"
 import App from "./App.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { CartProvider } from "@/components/cart/cart-provider"
+import { CustomerProvider } from "@/components/customer/customer-provider"
 import { Toaster } from "@/components/ui/toast"
 
 const queryClient = new QueryClient()
@@ -17,9 +18,11 @@ createRoot(document.getElementById("root")!).render(
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <Toaster>
-            <CartProvider>
-              <App />
-            </CartProvider>
+            <CustomerProvider>
+              <CartProvider>
+                <App />
+              </CartProvider>
+            </CustomerProvider>
           </Toaster>
         </BrowserRouter>
       </QueryClientProvider>

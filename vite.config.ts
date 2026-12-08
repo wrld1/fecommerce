@@ -11,4 +11,8 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
+  server: {
+    // Same-origin /api in dev, so no CORS setup is needed on the backend.
+    proxy: { "/api": "http://localhost:3000" },
+  },
 })
