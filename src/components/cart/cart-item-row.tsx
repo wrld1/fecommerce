@@ -10,9 +10,11 @@ import { MAX_QUANTITY, useCart } from "./cart-context"
 export function CartItemRow({
   item,
   product,
+  discount,
 }: {
   item: OrderItemInput
   product?: Product
+  discount?: string
 }) {
   const cart = useCart()
   const name = product?.name ?? item.productId
@@ -23,6 +25,11 @@ export function CartItemRow({
         <div className="flex min-w-0 flex-col gap-1">
           <span className="truncate font-medium">{name}</span>
           {product && <ProductPrices product={product} />}
+          {discount && (
+            <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              {discount}
+            </span>
+          )}
         </div>
         <Button
           variant="ghost"

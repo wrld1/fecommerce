@@ -3,7 +3,11 @@ import { useProducts } from "@/api/queries"
 import { CartItemRow } from "./cart-item-row"
 import { useCart } from "./cart-context"
 
-export function CartItemList() {
+export function CartItemList({
+  discounts = {},
+}: {
+  discounts?: Record<string, string>
+}) {
   const { items } = useCart()
   const { data: products = [] } = useProducts()
 
@@ -14,6 +18,7 @@ export function CartItemList() {
           key={item.productId}
           item={item}
           product={products.find((p) => p.id === item.productId)}
+          discount={discounts[item.productId]}
         />
       ))}
     </ul>

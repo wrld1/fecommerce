@@ -10,9 +10,7 @@ export function QuoteSummary({ input }: { input: CreateOrderInput | null }) {
 
   if (!input) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Loading your account…
-      </p>
+      <p className="text-sm text-muted-foreground">Loading your account…</p>
     )
   }
   if (quote.isError) {

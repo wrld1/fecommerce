@@ -1,8 +1,9 @@
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm, useWatch } from "react-hook-form"
+import { useEffect } from "react"
+import { Controller, useFormContext } from "react-hook-form"
 import { useNavigate } from "react-router"
 
 import { useCreateOrder } from "@/api/queries"
+import type { DiscountCoupon } from "@/api/types/customer"
 import { ApiError } from "@/api/api-error"
 import { useCart } from "@/components/cart/cart-context"
 import { useCurrentCustomer } from "@/components/customer/customer-context"
@@ -21,13 +22,23 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 
-import { checkoutSchema, type CheckoutValues } from "../checkout-schema"
+import type { CheckoutValues } from "../checkout-schema"
+import { useCheckoutQuoteInput } from "../use-checkout-quote-input"
 import { QuoteSummary } from "./quote-summary"
+
+const couponLabel = (c: DiscountCoupon) =>
+  `${c.code}: ${c.discountPercentage}% off${c.category ? ` ${c.category}` : ""}${c.expired ? " (expired)" : ""}`
 
 export function CheckoutForm() {
   const cart = useCart()
@@ -35,17 +46,21 @@ export function CheckoutForm() {
   const createOrder = useCreateOrder()
   const { customer } = useCurrentCustomer()
 
-  const form = useForm<CheckoutValues>({
-    resolver: zodResolver(checkoutSchema),
-    defaultValues: { couponCode: "" },
-  })
+  const form = useFormContext<CheckoutValues>()
+  const { resetField } = form // stable; the context object itself is new every render
   const { errors } = form.formState
 
-  const draft = checkoutSchema.safeParse(useWatch({ control: form.control }))
-  const quoteInput =
-    draft.success && customer
-      ? { ...draft.data, email: customer.email, items: cart.items }
-      : null
+  useEffect(() => {
+    resetField("couponCode")
+  }, [customer?.id, resetField])
+
+  const coupons = customer?.discountCoupons ?? []
+  const couponItems = [
+    { value: null, label: "No coupon" },
+    ...coupons.map((c) => ({ value: c.code, label: couponLabel(c) })),
+  ]
+
+  const quoteInput = useCheckoutQuoteInput()
 
   function onSubmit(values: CheckoutValues) {
     if (!customer) return
@@ -94,15 +109,43 @@ export function CheckoutForm() {
         <CardContent className="flex flex-col gap-6">
           <FieldGroup>
             <Field data-invalid={!!errors.couponCode}>
-              <FieldLabel htmlFor="couponCode">
-                Coupon code (optional)
-              </FieldLabel>
-              <Input
-                id="couponCode"
-                autoCapitalize="characters"
-                placeholder="WELCOME10"
-                aria-invalid={!!errors.couponCode}
-                {...form.register("couponCode")}
+              <FieldLabel htmlFor="couponCode">Coupon</FieldLabel>
+              <Controller
+                control={form.control}
+                name="couponCode"
+                render={({ field }) => (
+                  <Select
+                    items={couponItems}
+                    value={field.value || null}
+                    onValueChange={(code) => field.onChange(code ?? "")}
+                    disabled={coupons.length === 0}
+                  >
+                    <SelectTrigger
+                      id="couponCode"
+                      className="w-full"
+                      aria-invalid={!!errors.couponCode}
+                      onBlur={field.onBlur}
+                    >
+                      <SelectValue
+                        placeholder={
+                          coupons.length ? "No coupon" : "You have no coupons"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={null}>No coupon</SelectItem>
+                      {coupons.map((c) => (
+                        <SelectItem
+                          key={c.code}
+                          value={c.code}
+                          disabled={c.expired}
+                        >
+                          {couponLabel(c)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
               />
               <FieldError errors={[errors.couponCode]} />
             </Field>

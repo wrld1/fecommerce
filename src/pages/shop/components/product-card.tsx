@@ -25,6 +25,12 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <Card>
+      <img
+        src={`https://picsum.photos/seed/${product.id}/800/600`}
+        alt=""
+        loading="lazy"
+        className="aspect-4/3 w-full bg-muted object-cover"
+      />
       <CardHeader>
         <CardTitle>{product.name}</CardTitle>
         <CardDescription>{product.shortDescription}</CardDescription>
