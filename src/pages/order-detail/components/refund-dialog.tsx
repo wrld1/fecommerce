@@ -1,7 +1,7 @@
 import { RotateCcwIcon } from "lucide-react"
 
 import { useRefundOrder } from "@/api/queries"
-import type { Order } from "@/api/types"
+import type { Order } from "@/api/types/order"
 import {
   AlertDialog,
   AlertDialogAction,

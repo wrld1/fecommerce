@@ -1,4 +1,4 @@
-import type { Product } from "@/api/types"
+import type { Product } from "@/api/types/product"
 import { Badge } from "@/components/ui/badge"
 
 export function StockBadge({ product }: { product: Product }) {

@@ -1,4 +1,4 @@
-import type { Order } from "@/api/types"
+import type { Order } from "@/api/types/order"
 import { StatusBadge } from "@/components/status-badge"
 import {
   Card,
@@ -23,7 +23,7 @@ export function PaymentCard({ order }: { order: Order }) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {order.paymentAttempts.length === 0 ? (
+        {!order.paymentAttempts?.length ? (
           <p className="text-sm text-muted-foreground">
             No payment attempts yet.
           </p>

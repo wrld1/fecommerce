@@ -1,4 +1,4 @@
-import { ApiError } from "./types"
+import { ApiError } from "./api-error"
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
@@ -14,6 +14,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   const body = await res.json().catch(() => null)
+
   if (!res.ok) {
     throw new ApiError(
       body?.error ?? `Request failed (${res.status}).`,

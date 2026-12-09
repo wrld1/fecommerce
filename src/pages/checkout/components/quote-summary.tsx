@@ -1,5 +1,5 @@
 import { useQuote } from "@/api/queries"
-import type { CreateOrderInput } from "@/api/types"
+import type { CreateOrderInput } from "@/api/types/order"
 import { OrderTotals } from "@/components/order-totals"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"

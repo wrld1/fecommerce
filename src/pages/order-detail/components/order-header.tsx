@@ -1,7 +1,7 @@
 import { ArrowLeftIcon } from "lucide-react"
 import { Link } from "react-router"
 
-import type { Order } from "@/api/types"
+import type { Order } from "@/api/types/order"
 import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import { formatDateTime } from "@/lib/format"
@@ -15,7 +15,7 @@ export function OrderHeader({ order }: { order: Order }) {
         className="self-start"
         render={
           <Link
-            to={`/orders?email=${encodeURIComponent(order.customerEmail)}`}
+            to={`/orders?email=${encodeURIComponent(order.customer.email)}`}
           />
         }
         nativeButton={false}
@@ -28,7 +28,7 @@ export function OrderHeader({ order }: { order: Order }) {
         <StatusBadge status={order.orderStatus} />
       </div>
       <p className="text-sm text-muted-foreground">
-        {order.customerName} · {order.customerEmail} · created{" "}
+        {order.customer.name} · {order.customer.email} · created{" "}
         {formatDateTime(order.createdAt)}
       </p>
     </div>

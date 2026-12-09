@@ -1,4 +1,4 @@
-import type { OrderQuote } from "@/api/types"
+import type { OrderQuote } from "@/api/types/order"
 import { OrderTotalRow } from "@/components/order-total-row"
 import { Separator } from "@/components/ui/separator"
 import { formatMoney } from "@/lib/format"
@@ -18,7 +18,7 @@ export function OrderTotals({ quote }: { quote: OrderQuote }) {
         />
       )}
       <OrderTotalRow
-        label={`VAT ${Math.round(quote.vatRate * 100)}% (${quote.deliveryCountry})`}
+        label={`VAT ${quote.vatRateBps / 100}% (${quote.deliveryCountry})`}
         value={money(quote.vatMinor)}
       />
       <Separator />

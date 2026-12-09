@@ -1,5 +1,5 @@
 import { request } from "./client"
-import type { Customer, CustomerSettings } from "./types"
+import type { Customer, CustomerSettings } from "./types/customer"
 
 export const getCustomers = () => request<Customer[]>("/customers")
 

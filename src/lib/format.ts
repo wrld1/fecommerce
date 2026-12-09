@@ -1,4 +1,4 @@
-import type { Currency } from "@/api/types"
+import type { Currency } from "@/api/types/common"
 
 export const formatMoney = (minor: number, currency: Currency) =>
   new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(

@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentStatus } from "@/api/types"
+import type { OrderStatus, PaymentStatus } from "@/api/types/order"
 import { Badge } from "@/components/ui/badge"
 import { formatStatus } from "@/lib/format"
 

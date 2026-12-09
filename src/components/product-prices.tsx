@@ -1,4 +1,4 @@
-import type { Product } from "@/api/types"
+import type { Product } from "@/api/types/product"
 import { formatMoney } from "@/lib/format"
 
 export function ProductPrices({ product }: { product: Product }) {

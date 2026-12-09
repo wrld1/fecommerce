@@ -7,8 +7,10 @@ import {
 
 import { getCustomers, updateCustomerSettings } from "./customers"
 import * as api from "./mock"
+import { createOrder, getOrder, listOrders, quoteOrder } from "./orders"
 import { getProducts } from "./products"
-import type { CreateOrderInput, Customer, CustomerSettings, Order } from "./types"
+import type { CreateOrderInput, Order } from "./types/order"
+import type { Customer, CustomerSettings } from "./types/customer"
 
 export const queryKeys = {
   products: ["products"] as const,
@@ -35,7 +37,6 @@ export function useUpdateCustomerSettings() {
       queryClient.setQueryData<Customer[]>(queryKeys.customers, (list) =>
         list?.map((c) => (c.id === updated.id ? updated : c))
       )
-      // Currency and country drive pricing, so any open quote is stale.
       queryClient.invalidateQueries({ queryKey: ["quote"] })
     },
   })
@@ -44,7 +45,7 @@ export function useUpdateCustomerSettings() {
 export function useQuote(input: CreateOrderInput | null) {
   return useQuery({
     queryKey: queryKeys.quote(input!),
-    queryFn: () => api.quoteOrder(input!),
+    queryFn: () => quoteOrder(input!),
     enabled: input !== null,
     placeholderData: keepPreviousData,
     retry: false,
@@ -54,7 +55,7 @@ export function useQuote(input: CreateOrderInput | null) {
 export function useOrders(email: string) {
   return useQuery({
     queryKey: queryKeys.orders(email),
-    queryFn: () => api.listOrders(email),
+    queryFn: () => listOrders(email),
     enabled: email !== "",
     retry: false,
   })
@@ -67,9 +68,8 @@ const isInFlight = (order?: Order) =>
 export function useOrder(id: string) {
   return useQuery({
     queryKey: queryKeys.order(id),
-    queryFn: () => api.getOrder(id),
+    queryFn: () => getOrder(id),
     retry: false,
-    // Poll while the server may change the status on its own (expiry, async refund).
     refetchInterval: (query) => (isInFlight(query.state.data) ? 5000 : false),
   })
 }
@@ -86,7 +86,7 @@ function useOrderMutation<TVars>(fn: (vars: TVars) => Promise<Order>) {
   })
 }
 
-export const useCreateOrder = () => useOrderMutation(api.createOrder)
+export const useCreateOrder = () => useOrderMutation(createOrder)
 export const usePayOrder = () =>
   useOrderMutation((vars: { id: string; outcome: "succeeded" | "failed" }) =>
     api.payOrder(vars.id, vars.outcome)

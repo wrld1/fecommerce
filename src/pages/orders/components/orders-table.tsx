@@ -1,6 +1,6 @@
 import { Link } from "react-router"
 
-import type { Order } from "@/api/types"
+import type { Order } from "@/api/types/order"
 import { StatusBadge } from "@/components/status-badge"
 import {
   Table,

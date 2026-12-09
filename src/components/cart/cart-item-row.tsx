@@ -1,6 +1,7 @@
 import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react"
 
-import type { OrderItemInput, Product } from "@/api/types"
+import type { OrderItemInput } from "@/api/types/order"
+import type { Product } from "@/api/types/product"
 import { ProductPrices } from "@/components/product-prices"
 import { Button } from "@/components/ui/button"
 

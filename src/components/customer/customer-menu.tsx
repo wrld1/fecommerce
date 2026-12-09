@@ -1,7 +1,8 @@
 import { UserIcon } from "lucide-react"
 
 import { useUpdateCustomerSettings } from "@/api/queries"
-import type { Country, Currency, CustomerSettings } from "@/api/types"
+import type { Country, Currency } from "@/api/types/common"
+import type { CustomerSettings } from "@/api/types/customer"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import {

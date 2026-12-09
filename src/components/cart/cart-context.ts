@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react"
 
-import type { OrderItemInput } from "@/api/types"
+import type { OrderItemInput } from "@/api/types/order"
 
 export const MAX_QUANTITY = 99
 

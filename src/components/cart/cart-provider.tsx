@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react"
 
-import type { OrderItemInput } from "@/api/types"
+import type { OrderItemInput } from "@/api/types/order"
 
 import { CartContext, MAX_QUANTITY, type CartState } from "./cart-context"
 

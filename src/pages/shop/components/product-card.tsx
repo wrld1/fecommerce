@@ -1,6 +1,6 @@
 import { PlusIcon } from "lucide-react"
 
-import type { Product } from "@/api/types"
+import type { Product } from "@/api/types/product"
 import { useCart } from "@/components/cart/cart-context"
 import { ProductPrices } from "@/components/product-prices"
 import { Badge } from "@/components/ui/badge"

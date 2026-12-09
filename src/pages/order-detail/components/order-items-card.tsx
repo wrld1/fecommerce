@@ -1,4 +1,4 @@
-import type { Order } from "@/api/types"
+import type { Order } from "@/api/types/order"
 import { OrderTotals } from "@/components/order-totals"
 import {
   Card,

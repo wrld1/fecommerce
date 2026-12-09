@@ -3,7 +3,7 @@ import { useForm, useWatch } from "react-hook-form"
 import { useNavigate } from "react-router"
 
 import { useCreateOrder } from "@/api/queries"
-import { ApiError } from "@/api/types"
+import { ApiError } from "@/api/api-error"
 import { useCart } from "@/components/cart/cart-context"
 import { useCurrentCustomer } from "@/components/customer/customer-context"
 import { Button } from "@/components/ui/button"
