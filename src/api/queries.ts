@@ -6,8 +6,14 @@ import {
 } from "@tanstack/react-query"
 
 import { getCustomers, updateCustomerSettings } from "./customers"
-import * as api from "./mock"
-import { createOrder, getOrder, listOrders, quoteOrder } from "./orders"
+import * as mockApi from "./mock"
+import {
+  createOrder,
+  getOrder,
+  listOrders,
+  payOrder,
+  quoteOrder,
+} from "./orders"
 import { getProducts } from "./products"
 import type { CreateOrderInput, Order } from "./types/order"
 import type { Customer, CustomerSettings } from "./types/customer"
@@ -82,6 +88,7 @@ function useOrderMutation<TVars>(fn: (vars: TVars) => Promise<Order>) {
       queryClient.setQueryData(queryKeys.order(order.id), order)
       queryClient.invalidateQueries({ queryKey: ["orders"] })
       queryClient.invalidateQueries({ queryKey: queryKeys.products })
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers })
     },
   })
 }
@@ -89,6 +96,6 @@ function useOrderMutation<TVars>(fn: (vars: TVars) => Promise<Order>) {
 export const useCreateOrder = () => useOrderMutation(createOrder)
 export const usePayOrder = () =>
   useOrderMutation((vars: { id: string; outcome: "succeeded" | "failed" }) =>
-    api.payOrder(vars.id, vars.outcome)
+    payOrder(vars.id, vars.outcome)
   )
-export const useRefundOrder = () => useOrderMutation(api.refundOrder)
+export const useRefundOrder = () => useOrderMutation(mockApi.refundOrder)

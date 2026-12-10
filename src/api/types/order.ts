@@ -48,7 +48,7 @@ export type PaymentStatus =
 
 export interface PaymentAttempt {
   id: string
-  at: string
+  createdAt: string
   outcome: "succeeded" | "failed"
 }
 
@@ -59,6 +59,5 @@ export interface Order extends OrderQuote {
   expiresAt: string
   orderStatus: OrderStatus
   paymentStatus: PaymentStatus
-  /** Not sent by the API until payments exist. */
-  paymentAttempts?: PaymentAttempt[]
+  paymentAttempts: PaymentAttempt[]
 }

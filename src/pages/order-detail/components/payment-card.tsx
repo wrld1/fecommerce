@@ -32,7 +32,7 @@ export function PaymentCard({ order }: { order: Order }) {
             {order.paymentAttempts.map((attempt) => (
               <li key={attempt.id} className="flex justify-between gap-4">
                 <span className="text-muted-foreground">
-                  {formatDateTime(attempt.at)}
+                  {formatDateTime(attempt.createdAt)}
                 </span>
                 <span className="capitalize">{attempt.outcome}</span>
               </li>

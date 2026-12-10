@@ -6,7 +6,6 @@ import { CustomerContext, type CurrentCustomerState } from "./customer-context"
 
 const STORAGE_KEY = "currentCustomerId"
 
-// shortcut: no auth, the shopper picks who they are from a list; replace with a login session for real users.
 export function CustomerProvider({ children }: { children: ReactNode }) {
   const { data: customers = [] } = useCustomers()
   const [selectedId, setSelectedId] = useState(() =>
@@ -16,7 +15,6 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   const state = useMemo<CurrentCustomerState>(
     () => ({
       customers,
-      // Falls back to the first customer if nothing is stored or the stored one no longer exists.
       customer:
         customers.find((c) => c.id === selectedId) ?? customers[0] ?? null,
       select: (id) => {

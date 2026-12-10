@@ -47,7 +47,7 @@ export function CheckoutForm() {
   const { customer } = useCurrentCustomer()
 
   const form = useFormContext<CheckoutValues>()
-  const { resetField } = form // stable; the context object itself is new every render
+  const { resetField } = form
   const { errors } = form.formState
 
   useEffect(() => {

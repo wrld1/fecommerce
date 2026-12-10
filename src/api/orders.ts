@@ -14,3 +14,14 @@ export const getOrder = (id: string) => request<Order>(`/orders/${id}`)
 
 export const listOrders = (email: string) =>
   request<Order[]>(`/orders?${new URLSearchParams({ email, limit: "50" })}`)
+
+export const payOrder = (
+  id: string,
+  outcome: "succeeded" | "failed",
+  idempotencyKey = crypto.randomUUID()
+) =>
+  request<Order>(`/orders/${id}/payments`, {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ outcome }),
+  })

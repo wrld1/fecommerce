@@ -4,7 +4,6 @@ import { OrderTotals } from "@/components/order-totals"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 
-/** Server-computed totals for the current draft; the UI never calculates prices itself. */
 export function QuoteSummary({ input }: { input: CreateOrderInput | null }) {
   const quote = useQuote(input)
 

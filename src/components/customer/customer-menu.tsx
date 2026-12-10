@@ -27,7 +27,6 @@ const currencies: { value: Currency; label: string }[] = [
   { value: "EUR", label: "EUR (€)" },
 ]
 
-/** Header account switcher, plus the customer's delivery country and order currency. */
 export function CustomerMenu() {
   const { customer, customers, select } = useCurrentCustomer()
   const update = useUpdateCustomerSettings()

@@ -4,7 +4,6 @@ import type { OrderItemInput } from "@/api/types/order"
 
 import { CartContext, MAX_QUANTITY, type CartState } from "./cart-context"
 
-// shortcut: cart lives in memory and is lost on reload, persist to localStorage (or server) if that matters.
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<OrderItemInput[]>([])
 
