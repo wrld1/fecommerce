@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { RotateCcwIcon } from "lucide-react"
 
 import { useRefundOrder } from "@/api/queries"
@@ -20,6 +21,8 @@ import { formatMoney } from "@/lib/format"
 
 export function RefundDialog({ order }: { order: Order }) {
   const refund = useRefundOrder()
+  const keysRef = useRef<Record<string, string>>({})
+  const isRetry = order.paymentStatus === "refund_failed"
 
   return (
     <AlertDialog>
@@ -31,7 +34,7 @@ export function RefundDialog({ order }: { order: Order }) {
         ) : (
           <RotateCcwIcon data-icon="inline-start" />
         )}
-        Request full refund
+        {isRetry ? "Retry full refund" : "Request full refund"}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -44,18 +47,25 @@ export function RefundDialog({ order }: { order: Order }) {
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() =>
-              refund.mutate(order.id, {
-                onSuccess: () =>
-                  toast.add({ title: "Refund requested", type: "success" }),
-                onError: (error) =>
-                  toast.add({
-                    title: "Refund failed",
-                    description: error.message,
-                    type: "error",
-                  }),
-              })
-            }
+            onClick={() => {
+              const idempotencyKey = (keysRef.current[order.id] ??=
+                crypto.randomUUID())
+              refund.mutate(
+                { id: order.id, idempotencyKey },
+                {
+                  onSuccess: () => {
+                    delete keysRef.current[order.id]
+                    toast.add({ title: "Refund requested", type: "success" })
+                  },
+                  onError: (error) =>
+                    toast.add({
+                      title: "Refund failed",
+                      description: error.message,
+                      type: "error",
+                    }),
+                }
+              )
+            }}
           >
             Refund
           </AlertDialogAction>

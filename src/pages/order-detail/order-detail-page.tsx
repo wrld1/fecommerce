@@ -37,6 +37,15 @@ export function OrderDetailPage() {
           </AlertDescription>
         </Alert>
       )}
+      {order.paymentStatus === "refund_failed" && (
+        <Alert variant="destructive">
+          <AlertTitle>Refund failed</AlertTitle>
+          <AlertDescription>
+            The refund could not be processed. You can retry requesting a full
+            refund.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <OrderItemsCard order={order} />

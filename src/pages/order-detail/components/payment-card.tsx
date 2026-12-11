@@ -45,7 +45,8 @@ export function PaymentCard({ order }: { order: Order }) {
           <PaymentButtons orderId={order.id} />
         </CardFooter>
       )}
-      {order.paymentStatus === "paid" && (
+      {(order.paymentStatus === "paid" ||
+        order.paymentStatus === "refund_failed") && (
         <CardFooter>
           <RefundDialog order={order} />
         </CardFooter>

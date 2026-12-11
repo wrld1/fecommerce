@@ -6,13 +6,13 @@ import {
 } from "@tanstack/react-query"
 
 import { getCustomers, updateCustomerSettings } from "./customers"
-import * as mockApi from "./mock"
 import {
   createOrder,
   getOrder,
   listOrders,
   payOrder,
   quoteOrder,
+  refundOrder,
 } from "./orders"
 import { getProducts } from "./products"
 import type { CreateOrderInput, Order } from "./types/order"
@@ -102,4 +102,7 @@ export const usePayOrder = () =>
       idempotencyKey: string
     }) => payOrder(vars.id, vars.outcome, vars.idempotencyKey)
   )
-export const useRefundOrder = () => useOrderMutation(mockApi.refundOrder)
+export const useRefundOrder = () =>
+  useOrderMutation((vars: { id: string; idempotencyKey: string }) =>
+    refundOrder(vars.id, vars.idempotencyKey)
+  )

@@ -25,3 +25,9 @@ export const payOrder = (
     headers: { "Idempotency-Key": idempotencyKey },
     body: JSON.stringify({ outcome }),
   })
+
+export const refundOrder = (id: string, idempotencyKey: string) =>
+  request<Order>(`/orders/${id}/refunds`, {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+  })
