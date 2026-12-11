@@ -28,7 +28,7 @@ export function OrderLookupForm({
 }) {
   const form = useForm<LookupForm>({
     resolver: zodResolver(lookupSchema),
-    defaultValues: { email: defaultEmail },
+    values: { email: defaultEmail },
   })
   const { errors } = form.formState
 

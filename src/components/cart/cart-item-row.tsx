@@ -18,6 +18,10 @@ export function CartItemRow({
 }) {
   const cart = useCart()
   const name = product?.name ?? item.productId
+  const maxQuantity =
+    product && !product.allowSellingWhenOutOfStock
+      ? Math.min(MAX_QUANTITY, Math.max(product.inStock, 0))
+      : MAX_QUANTITY
 
   return (
     <li className="flex flex-col gap-2">
@@ -56,7 +60,7 @@ export function CartItemRow({
           variant="outline"
           size="icon"
           aria-label={`Increase ${name} quantity`}
-          disabled={item.quantity >= MAX_QUANTITY}
+          disabled={item.quantity >= maxQuantity}
           onClick={() => cart.setQuantity(item.productId, item.quantity + 1)}
         >
           <PlusIcon />
