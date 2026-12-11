@@ -1,7 +1,9 @@
 import { PlusIcon } from "lucide-react"
 
+import type { Currency } from "@/api/types/common"
 import type { Product } from "@/api/types/product"
 import { useCart } from "@/components/cart/cart-context"
+import { useCurrentCustomer } from "@/components/customer/customer-context"
 import { ProductPrices } from "@/components/product-prices"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -20,8 +22,19 @@ import { StockBadge } from "./stock-badge"
 const isOrderable = (p: Product) =>
   p.inStock > 0 || p.allowSellingWhenOutOfStock
 
+const hasPriceInCurrency = (p: Product, currency: Currency) =>
+  currency === "GBP"
+    ? p.priceList.gbpMinor !== null
+    : p.priceList.eurMinor !== null
+
 export function ProductCard({ product }: { product: Product }) {
   const cart = useCart()
+  const { customer } = useCurrentCustomer()
+  const currency = customer?.orderCurrency
+  const unavailableInCurrency =
+    currency !== undefined && !hasPriceInCurrency(product, currency)
+  const canAddToCart =
+    isOrderable(product) && currency !== undefined && !unavailableInCurrency
 
   return (
     <Card>
@@ -41,6 +54,9 @@ export function ProductCard({ product }: { product: Product }) {
             <Badge variant="outline">{product.category}</Badge>
           )}
           <StockBadge product={product} />
+          {unavailableInCurrency && (
+            <Badge variant="destructive">Unavailable in {currency}</Badge>
+          )}
         </div>
         <ProductPrices product={product} />
       </CardContent>
@@ -48,7 +64,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Button
           className="w-full"
           variant="outline"
-          disabled={!isOrderable(product)}
+          disabled={!canAddToCart}
           onClick={() => {
             cart.add(product.id)
             toast.add({
@@ -57,8 +73,14 @@ export function ProductCard({ product }: { product: Product }) {
             })
           }}
         >
-          <PlusIcon data-icon="inline-start" />
-          Add to cart
+          {unavailableInCurrency ? (
+            `Unavailable in ${currency}`
+          ) : (
+            <>
+              <PlusIcon data-icon="inline-start" />
+              Add to cart
+            </>
+          )}
         </Button>
       </CardFooter>
     </Card>

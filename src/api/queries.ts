@@ -76,7 +76,7 @@ export function useOrder(id: string) {
     queryKey: queryKeys.order(id),
     queryFn: () => getOrder(id),
     retry: false,
-    refetchInterval: (query) => (isInFlight(query.state.data) ? 5000 : false),
+    refetchInterval: (query) => (isInFlight(query.state.data) ? 10000 : false),
   })
 }
 
@@ -95,7 +95,11 @@ function useOrderMutation<TVars>(fn: (vars: TVars) => Promise<Order>) {
 
 export const useCreateOrder = () => useOrderMutation(createOrder)
 export const usePayOrder = () =>
-  useOrderMutation((vars: { id: string; outcome: "succeeded" | "failed" }) =>
-    payOrder(vars.id, vars.outcome)
+  useOrderMutation(
+    (vars: {
+      id: string
+      outcome: "succeeded" | "failed"
+      idempotencyKey: string
+    }) => payOrder(vars.id, vars.outcome, vars.idempotencyKey)
   )
 export const useRefundOrder = () => useOrderMutation(mockApi.refundOrder)

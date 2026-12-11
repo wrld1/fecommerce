@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { CheckIcon, XIcon } from "lucide-react"
 
 import { usePayOrder } from "@/api/queries"
@@ -9,24 +10,32 @@ type Outcome = "succeeded" | "failed"
 
 export function PaymentButtons({ orderId }: { orderId: string }) {
   const pay = usePayOrder()
+  const keysRef = useRef<Record<string, string>>({})
   const pendingOutcome = pay.isPending ? pay.variables?.outcome : undefined
 
   function simulatePayment(outcome: Outcome) {
+    const slot = `${orderId}:${outcome}`
+    const idempotencyKey = (keysRef.current[slot] ??= crypto.randomUUID())
+
     pay.mutate(
-      { id: orderId, outcome },
+      { id: orderId, outcome, idempotencyKey },
       {
-        onSuccess: () =>
-          outcome === "succeeded"
-            ? toast.add({
-                title: "Payment successful",
-                description: "A confirmation email is on its way.",
-                type: "success",
-              })
-            : toast.add({
-                title: "Payment failed",
-                description: "You can try again before the order expires.",
-                type: "error",
-              }),
+        onSuccess: () => {
+          delete keysRef.current[slot]
+          if (outcome === "succeeded") {
+            toast.add({
+              title: "Payment successful",
+              description: "A confirmation email is on its way.",
+              type: "success",
+            })
+          } else {
+            toast.add({
+              title: "Payment failed",
+              description: "You can try again before the order expires.",
+              type: "error",
+            })
+          }
+        },
         onError: (error) =>
           toast.add({
             title: "Payment error",

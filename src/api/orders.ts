@@ -18,7 +18,7 @@ export const listOrders = (email: string) =>
 export const payOrder = (
   id: string,
   outcome: "succeeded" | "failed",
-  idempotencyKey = crypto.randomUUID()
+  idempotencyKey: string
 ) =>
   request<Order>(`/orders/${id}/payments`, {
     method: "POST",
