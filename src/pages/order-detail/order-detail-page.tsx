@@ -4,6 +4,7 @@ import { useOrder } from "@/api/queries"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 
+import { ConfirmationEmailCard } from "./components/confirmation-email-card"
 import { OrderHeader } from "./components/order-header"
 import { OrderItemsCard } from "./components/order-items-card"
 import { PaymentCard } from "./components/payment-card"
@@ -49,7 +50,13 @@ export function OrderDetailPage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <OrderItemsCard order={order} />
-        <PaymentCard order={order} />
+        <div className="flex flex-col gap-6">
+          <PaymentCard order={order} />
+          {order.paymentStatus !== "pending" &&
+            order.paymentStatus !== "expired" && (
+              <ConfirmationEmailCard orderId={order.id} />
+            )}
+        </div>
       </div>
     </div>
   )

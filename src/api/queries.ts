@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query"
 
 import { getCustomers, updateCustomerSettings } from "./customers"
+import { listOrderEmails, retryEmailNotification } from "./notifications"
 import {
   createOrder,
   getOrder,
@@ -15,6 +16,7 @@ import {
   refundOrder,
 } from "./orders"
 import { getProducts } from "./products"
+import type { EmailNotification } from "./types/notification"
 import type { CreateOrderInput, Order } from "./types/order"
 import type { Customer, CustomerSettings } from "./types/customer"
 
@@ -24,6 +26,7 @@ export const queryKeys = {
   quote: (input: CreateOrderInput) => ["quote", input] as const,
   orders: (email: string) => ["orders", email] as const,
   order: (id: string) => ["order", id] as const,
+  orderEmails: (orderId: string) => ["order-emails", orderId] as const,
 }
 
 export function useProducts() {
@@ -80,6 +83,34 @@ export function useOrder(id: string) {
   })
 }
 
+const isEmailDone = (emails?: EmailNotification[]) => {
+  const email = emails?.[0]
+  return email?.status === "sent" || email?.status === "dead_letter"
+}
+
+export function useOrderEmails(orderId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.orderEmails(orderId),
+    queryFn: () => listOrderEmails(orderId),
+    enabled,
+    retry: false,
+    refetchInterval: (query) =>
+      enabled && !isEmailDone(query.state.data) ? 3000 : false,
+  })
+}
+
+export function useRetryEmailNotification() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: retryEmailNotification,
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.orderEmails(updated.orderId),
+      })
+    },
+  })
+}
+
 function useOrderMutation<TVars>(fn: (vars: TVars) => Promise<Order>) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -89,6 +120,7 @@ function useOrderMutation<TVars>(fn: (vars: TVars) => Promise<Order>) {
       queryClient.invalidateQueries({ queryKey: ["orders"] })
       queryClient.invalidateQueries({ queryKey: queryKeys.products })
       queryClient.invalidateQueries({ queryKey: queryKeys.customers })
+      queryClient.invalidateQueries({ queryKey: queryKeys.orderEmails(order.id) })
     },
   })
 }
