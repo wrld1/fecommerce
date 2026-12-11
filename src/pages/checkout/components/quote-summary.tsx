@@ -9,7 +9,9 @@ export function QuoteSummary({ input }: { input: CreateOrderInput | null }) {
 
   if (!input) {
     return (
-      <p className="text-sm text-muted-foreground">Loading your account…</p>
+      <p className="text-sm text-muted-foreground">
+        Enter a valid email to calculate totals.
+      </p>
     )
   }
   if (quote.isError) {

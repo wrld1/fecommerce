@@ -22,6 +22,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -47,12 +48,15 @@ export function CheckoutForm() {
   const { customer } = useCurrentCustomer()
 
   const form = useFormContext<CheckoutValues>()
-  const { resetField } = form
+  const { resetField, setValue } = form
   const { errors } = form.formState
 
   useEffect(() => {
+    if (customer?.email) {
+      setValue("email", customer.email, { shouldValidate: false })
+    }
     resetField("couponCode")
-  }, [customer?.id, resetField])
+  }, [customer?.id, customer?.email, resetField, setValue])
 
   const coupons = customer?.discountCoupons ?? []
   const couponItems = [
@@ -63,9 +67,8 @@ export function CheckoutForm() {
   const quoteInput = useCheckoutQuoteInput()
 
   function onSubmit(values: CheckoutValues) {
-    if (!customer) return
     createOrder.mutate(
-      { ...values, email: customer.email, items: cart.items },
+      { ...values, items: cart.items },
       {
         onSuccess: (order) => {
           toast.add({
@@ -77,8 +80,11 @@ export function CheckoutForm() {
           cart.clear()
         },
         onError: (error) => {
-          if (error instanceof ApiError && error.field === "couponCode") {
-            form.setError("couponCode", { message: error.message })
+          if (
+            error instanceof ApiError &&
+            (error.field === "email" || error.field === "couponCode")
+          ) {
+            form.setError(error.field, { message: error.message })
           } else {
             toast.add({
               title: "Could not create order",
@@ -96,9 +102,8 @@ export function CheckoutForm() {
       <CardHeader>
         <CardTitle>Details</CardTitle>
         <CardDescription>
-          {customer
-            ? `Ordering as ${customer.name} (${customer.email}). Change delivery country or currency from the account menu.`
-            : "Loading your account…"}
+          Enter your account email to place an order. Delivery country and
+          currency come from your account.
         </CardDescription>
       </CardHeader>
       <form
@@ -108,6 +113,17 @@ export function CheckoutForm() {
       >
         <CardContent className="flex flex-col gap-6">
           <FieldGroup>
+            <Field data-invalid={!!errors.email}>
+              <FieldLabel htmlFor="checkout-email">Email</FieldLabel>
+              <Input
+                id="checkout-email"
+                type="email"
+                autoComplete="email"
+                aria-invalid={!!errors.email}
+                {...form.register("email")}
+              />
+              <FieldError errors={[errors.email]} />
+            </Field>
             <Field data-invalid={!!errors.couponCode}>
               <FieldLabel htmlFor="couponCode">Coupon</FieldLabel>
               <Controller
@@ -157,7 +173,7 @@ export function CheckoutForm() {
           <Button
             type="submit"
             className="w-full"
-            disabled={!customer || createOrder.isPending}
+            disabled={createOrder.isPending}
           >
             {createOrder.isPending && <Spinner data-icon="inline-start" />}
             Place order

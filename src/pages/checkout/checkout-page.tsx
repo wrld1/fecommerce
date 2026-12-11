@@ -14,7 +14,7 @@ export function CheckoutPage() {
   const { count } = useCart()
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { couponCode: "" },
+    defaultValues: { email: "", couponCode: "" },
   })
 
   return (
